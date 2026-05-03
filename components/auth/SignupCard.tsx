@@ -1,6 +1,9 @@
 "use client";
 
+import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Card,
   CardContent,
@@ -10,10 +13,46 @@ import {
 import { Info } from "lucide-react";
 
 export function SignupCard() {
-  const handleGoogleSignup = () => {
-    // Logic for Google OAuth would go here
-    console.log("Initiating Google Auth...");
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const checkUser = async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (session) {
+        router.replace("/");
+      } else {
+        setIsLoading(false);
+      }
+    };
+    checkUser();
+  }, [router]);
+
+  const handleGoogleSignup = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
+
+    if (error) console.error("Error logging in:", error.message);
   };
+
+  if (isLoading) {
+    return (
+      <Card className="border-outline-variant shadow-xl rounded-2xl overflow-hidden bg-white min-h-100 flex items-center justify-center">
+        <div className="flex flex-col items-center animate-in fade-in duration-500">
+          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4 shadow-sm"></div>
+          <p className="font-body text-secondary font-medium">
+            Checking session...
+          </p>
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <Card className="border-outline-variant shadow-xl rounded-2xl overflow-hidden bg-white">
@@ -42,11 +81,11 @@ export function SignupCard() {
         </Button>
 
         {/* Access Restriction Alert */}
-        <div className="flex gap-3 p-4 bg-[#ffdad6]/40 border border-[#ba1a1a]/10 rounded-xl">
-          <Info className="h-5 w-5 text-[#93000a] shrink-0 mt-0.5" />
-          <p className="text-[#93000a] font-label text-sm md:text-base leading-snug">
+        <div className="flex gap-3 p-4 bg-error-container border border-error-container rounded-xl">
+          <Info className="h-5 w-5 text-error shrink-0 mt-0.5" />
+          <p className="text-error font-label text-sm md:text-base leading-snug">
             <span className="font-bold">Access Restricted:</span> Enrollment is
-            limited to verified @university.edu domains only.
+            limited to verified @nu.edu.pk domains only.
           </p>
         </div>
       </CardContent>
