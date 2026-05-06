@@ -43,6 +43,24 @@ export default function AuthCallback() {
           throw sessionError;
         }
 
+        // // Validate domain using trusted backend/session data
+        // const {
+        //   data: { user },
+        //   error: userError,
+        // } = await supabase.auth.getUser();
+
+        // if (userError || !user) {
+        //   throw new Error("Failed to retrieve user information.");
+        // }
+
+        // const email = user.email?.trim().toLowerCase();
+
+        // if (!email || !email.endsWith("@nu.edu.pk")) {
+        //   // Deny access and sign out
+        //   await supabase.auth.signOut();
+        //   throw new Error("Access restricted to NU domain accounts only.");
+        // }
+
         // On successful session set, redirect to homepage
         router.push("/");
       } catch (err: any) {
@@ -92,9 +110,7 @@ export default function AuthCallback() {
     <div className="min-h-screen flex items-center justify-center bg-surface">
       <div className="flex flex-col items-center animate-in fade-in duration-500">
         <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4 shadow-sm"></div>
-        <p className="font-body text-secondary font-medium">
-          Completing your login...
-        </p>
+        <p className="font-body text-secondary font-medium">Logging in...</p>
       </div>
     </div>
   );
